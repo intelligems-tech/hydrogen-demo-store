@@ -3,6 +3,7 @@ import {hydrogen} from '@shopify/hydrogen/vite';
 import {oxygen} from '@shopify/mini-oxygen/vite';
 import {vitePlugin as remix} from '@remix-run/dev';
 import tsconfigPaths from 'vite-tsconfig-paths';
+import {intelligemsVitePlugin} from '@intelligems/headless/hydrogen';
 
 export default defineConfig({
   plugins: [
@@ -17,6 +18,7 @@ export default defineConfig({
         v3_lazyRouteDiscovery: true,
       },
     }),
+    intelligemsVitePlugin(),
     tsconfigPaths(),
   ],
   ssr: {
