@@ -1,3 +1,4 @@
+import {Suspense} from 'react';
 import {
   defer,
   type LinksFunction,
@@ -14,6 +15,7 @@ import {
   ScrollRestoration,
   useRouteLoaderData,
   useRouteError,
+  Await,
   type ShouldRevalidateFunction,
 } from '@remix-run/react';
 import {
@@ -24,6 +26,12 @@ import {
   type SeoConfig,
 } from '@shopify/hydrogen';
 import invariant from 'tiny-invariant';
+import {
+  getIntelligemsConfig,
+  IntelligemsHydrogenProvider,
+  useIgTrack,
+  useIgCart,
+} from '@intelligems/headless/hydrogen';
 
 import {PageLayout} from '~/components/PageLayout';
 import {GenericError} from '~/components/GenericError';
@@ -96,9 +104,10 @@ export async function loader(args: LoaderFunctionArgs) {
  * needed to render the page. If it's unavailable, the whole page should 400 or 500 error.
  */
 async function loadCriticalData({request, context}: LoaderFunctionArgs) {
-  const [layout] = await Promise.all([
+  const [layout, intelligems] = await Promise.all([
     getLayoutData(context),
     // Add other queries here, so that they are loaded in parallel
+    getIntelligemsConfig(context.env.INTELLIGEMS_ORG_ID, 5),
   ]);
 
   const seo = seoPayload.root({shop: layout.shop, url: request.url});
@@ -108,6 +117,9 @@ async function loadCriticalData({request, context}: LoaderFunctionArgs) {
   return {
     layout,
     seo,
+    intelligems,
+    igOrgId: env.INTELLIGEMS_ORG_ID,
+    storefrontToken: env.PUBLIC_STOREFRONT_API_TOKEN,
     shop: getShopAnalytics({
       storefront,
       publicStorefrontId: env.PUBLIC_STOREFRONT_ID,
@@ -139,6 +151,28 @@ export const meta = ({data}: MetaArgs<typeof loader>) => {
   return getSeoMeta(data!.seo as SeoConfig);
 };
 
+function IntelligemsTracker({
+  cartOrCheckoutToken,
+  currency,
+  country,
+}: {
+  cartOrCheckoutToken?: Promise<string | null> | string | null;
+  currency?: string;
+  country?: string;
+}) {
+  useIgTrack({
+    cartOrCheckoutToken,
+    currency,
+    country,
+  });
+  return null;
+}
+
+function IntelligemsCartHandler({cartId}: {cartId: string | null}) {
+  useIgCart(cartId);
+  return null;
+}
+
 function Layout({children}: {children?: React.ReactNode}) {
   const nonce = useNonce();
   const data = useRouteLoaderData<typeof loader>('root');
@@ -156,18 +190,38 @@ function Layout({children}: {children?: React.ReactNode}) {
       </head>
       <body>
         {data ? (
-          <Analytics.Provider
-            cart={data.cart}
-            shop={data.shop}
-            consent={data.consent}
+          <IntelligemsHydrogenProvider
+            config={data.intelligems as any}
+            organizationId={data.igOrgId}
+            activeCurrencyCode={locale.currency}
+            storefrontApiToken={data.storefrontToken}
+            antiFlicker={true}
           >
-            <PageLayout
-              key={`${locale.language}-${locale.country}`}
-              layout={data.layout}
+            <Analytics.Provider
+              cart={data.cart}
+              shop={data.shop}
+              consent={data.consent}
             >
-              {children}
-            </PageLayout>
-          </Analytics.Provider>
+              <IntelligemsTracker
+                cartOrCheckoutToken={data.cart.then((cart) => cart?.id ?? null)}
+                currency={locale.currency}
+                country={locale.country}
+              />
+              <Suspense>
+                <Await resolve={data.cart}>
+                  {(cart) => (
+                    <IntelligemsCartHandler cartId={cart?.id ?? null} />
+                  )}
+                </Await>
+              </Suspense>
+              <PageLayout
+                key={`${locale.language}-${locale.country}`}
+                layout={data.layout}
+              >
+                {children}
+              </PageLayout>
+            </Analytics.Provider>
+          </IntelligemsHydrogenProvider>
         ) : (
           children
         )}

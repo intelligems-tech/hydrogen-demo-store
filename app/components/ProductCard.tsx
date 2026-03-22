@@ -1,5 +1,6 @@
 import clsx from 'clsx';
 import {flattenConnection, Image, Money, useMoney} from '@shopify/hydrogen';
+import {IgPrice, IgCompareAtPrice} from '@intelligems/headless/hydrogen';
 import type {MoneyV2, Product} from '@shopify/hydrogen/storefront-api-types';
 
 import type {ProductCardFragment} from 'storefrontapi.generated';
@@ -81,11 +82,17 @@ export function ProductCard({
             </Text>
             <div className="flex gap-4">
               <Text className="flex gap-4">
-                <Money withoutTrailingZeros data={price!} />
+                <IgPrice
+                  productId={cardProduct.id}
+                  variantId={firstVariant.id}
+                  originalPrice={price?.amount}
+                />
                 {isDiscounted(price as MoneyV2, compareAtPrice as MoneyV2) && (
-                  <CompareAtPrice
-                    className={'opacity-50'}
-                    data={compareAtPrice as MoneyV2}
+                  <IgCompareAtPrice
+                    productId={cardProduct.id}
+                    variantId={firstVariant.id}
+                    originalCompareAtPrice={compareAtPrice?.amount}
+                    className="opacity-50"
                   />
                 )}
               </Text>

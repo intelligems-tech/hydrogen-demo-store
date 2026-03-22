@@ -18,6 +18,7 @@ import {
   getProductOptions,
   type MappedProductOptions,
 } from '@shopify/hydrogen';
+import {IgPrice, IgCompareAtPrice} from '@intelligems/headless/hydrogen';
 import invariant from 'tiny-invariant';
 import clsx from 'clsx';
 import type {
@@ -165,6 +166,7 @@ export default function Product() {
                 productOptions={productOptions}
                 selectedVariant={selectedVariant}
                 storeDomain={storeDomain}
+                productId={product.id}
               />
               <div className="grid gap-4 py-4">
                 {descriptionHtml && (
@@ -225,10 +227,12 @@ export function ProductForm({
   productOptions,
   selectedVariant,
   storeDomain,
+  productId,
 }: {
   productOptions: MappedProductOptions[];
   selectedVariant: ProductFragment['selectedOrFirstAvailableVariant'];
   storeDomain: string;
+  productId: string;
 }) {
   const closeRef = useRef<HTMLButtonElement>(null);
 
@@ -377,17 +381,18 @@ export function ProductForm({
                   className="flex items-center justify-center gap-2"
                 >
                   <span>Add to Cart</span> <span>·</span>{' '}
-                  <Money
-                    withoutTrailingZeros
-                    data={selectedVariant?.price!}
-                    as="span"
-                    data-test="price"
+                  <IgPrice
+                    productId={productId}
+                    variantId={selectedVariant?.id!}
+                    originalPrice={selectedVariant?.price?.amount}
                   />
                   {isOnSale && (
-                    <Money
-                      withoutTrailingZeros
-                      data={selectedVariant?.compareAtPrice!}
-                      as="span"
+                    <IgCompareAtPrice
+                      productId={productId}
+                      variantId={selectedVariant?.id!}
+                      originalCompareAtPrice={
+                        selectedVariant?.compareAtPrice?.amount
+                      }
                       className="opacity-50 strike"
                     />
                   )}

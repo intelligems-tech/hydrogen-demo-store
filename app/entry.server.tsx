@@ -16,8 +16,17 @@ export default async function handleRequest(
       checkoutDomain: context.env.PUBLIC_CHECKOUT_DOMAIN,
       storeDomain: context.env.PUBLIC_STORE_DOMAIN,
     },
+    connectSrc: [
+      'self',
+      'https://cdn.intelligems.io',
+      'https://api.intelligems.io',
+      'https://cdn.shopify.com',
+      'https://*.myshopify.com',
+    ],
     scriptSrc: [
       'self',
+      'unsafe-inline',
+      "'sha256-GYrQUXsIwM51QOZF5r0JNe5FpPGdTJbFDRwtQLC1BsM='",
       'https://cdn.shopify.com',
       'https://shopify.com',
       'https://www.google-analytics.com',
