@@ -34,7 +34,7 @@ import styles from '~/styles/app.css?url';
 
 import {DEFAULT_LOCALE, parseMenu} from './lib/utils';
 import {
-  getIntelligemsConfig,
+  getIntelligemsConfig, IntelligemsHydrogenProvider,
 } from '@intelligems/headless/hydrogen';
 
 export type RootLoader = typeof loader;
@@ -183,9 +183,19 @@ function Layout({children}: {children?: React.ReactNode}) {
 }
 
 export default function App() {
+  const INTELLIGEMS_ORG_ID = "9c56bef7-77cc-46cd-9c85-161d0d526005"
+  const SHOPIFY_STOREFRONT_ACCESS_TOKEN = "f58f71416d8c8e5b40182c983853727c"
+
   return (
     <Layout>
+    <IntelligemsHydrogenProvider
+         organizationId={INTELLIGEMS_ORG_ID}
+         storefrontApiToken={SHOPIFY_STOREFRONT_ACCESS_TOKEN}
+         activeCurrencyCode="USD"
+         antiFlicker={true}
+      >
       <Outlet />
+    </IntelligemsHydrogenProvider>
     </Layout>
   );
 }
