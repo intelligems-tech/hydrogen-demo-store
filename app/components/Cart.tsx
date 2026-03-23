@@ -1,3 +1,4 @@
+import {useIgCart} from '@intelligems/headless/hydrogen';
 import clsx from 'clsx';
 import {useRef} from 'react';
 import useScroll from 'react-use/esm/useScroll';
@@ -35,6 +36,8 @@ export function Cart({
   onClose?: () => void;
   cart: CartReturn | null;
 }) {
+  useIgCart(cart?.id);
+
   const linesCount = Boolean(cart?.lines?.edges?.length || 0);
 
   return (

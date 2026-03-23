@@ -1,4 +1,5 @@
 import {useRef, Suspense} from 'react';
+import {IgPrice} from '@intelligems/headless/hydrogen';
 import {Disclosure, Listbox} from '@headlessui/react';
 import {
   defer,
@@ -377,11 +378,23 @@ export function ProductForm({
                   className="flex items-center justify-center gap-2"
                 >
                   <span>Add to Cart</span> <span>·</span>{' '}
-                  <Money
+                  {/* <Money
                     withoutTrailingZeros
                     data={selectedVariant?.price!}
                     as="span"
                     data-test="price"
+                  /> */}
+                  <IgPrice
+                    originalPrice={selectedVariant?.price?.amount}
+                    priceFormatter={(value) =>
+                      Number(value).toLocaleString(undefined, {
+                        style: 'currency',
+                        currency: 'USD',
+                        minimumFractionDigits: 0,
+                        maximumFractionDigits: 2,
+                      })
+                    }
+                    variantId={selectedVariant?.id}
                   />
                   {isOnSale && (
                     <Money

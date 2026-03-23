@@ -1,4 +1,8 @@
 import {
+  IntelligemsHydrogenProvider,
+  getIntelligemsConfig,
+} from '@intelligems/headless/hydrogen';
+import {
   defer,
   type LinksFunction,
   type LoaderFunctionArgs,
@@ -85,9 +89,14 @@ export async function loader(args: LoaderFunctionArgs) {
   // Await the critical data required to render initial state of the page
   const criticalData = await loadCriticalData(args);
 
+  const intelligems = await getIntelligemsConfig(
+    args.context.env.INTELLIGEMS_ORG_ID,
+  );
+
   return defer({
     ...deferredData,
     ...criticalData,
+    intelligems,
   });
 }
 
@@ -161,12 +170,19 @@ function Layout({children}: {children?: React.ReactNode}) {
             shop={data.shop}
             consent={data.consent}
           >
-            <PageLayout
-              key={`${locale.language}-${locale.country}`}
-              layout={data.layout}
+            <IntelligemsHydrogenProvider
+              organizationId={data.intelligems!.orgId}
+              storefrontApiToken={data.consent.storefrontAccessToken}
+              activeCurrencyCode="USD"
+              antiFlicker={true}
             >
-              {children}
-            </PageLayout>
+              <PageLayout
+                key={`${locale.language}-${locale.country}`}
+                layout={data.layout}
+              >
+                {children}
+              </PageLayout>
+            </IntelligemsHydrogenProvider>
           </Analytics.Provider>
         ) : (
           children

@@ -1,4 +1,5 @@
 import clsx from 'clsx';
+import {IgPrice} from '@intelligems/headless/hydrogen';
 import {flattenConnection, Image, Money, useMoney} from '@shopify/hydrogen';
 import type {MoneyV2, Product} from '@shopify/hydrogen/storefront-api-types';
 
@@ -81,7 +82,19 @@ export function ProductCard({
             </Text>
             <div className="flex gap-4">
               <Text className="flex gap-4">
-                <Money withoutTrailingZeros data={price!} />
+                {/* <Money withoutTrailingZeros data={price!} /> */}
+                <IgPrice
+                  originalPrice={price.amount}
+                  priceFormatter={(value) =>
+                    Number(value).toLocaleString(undefined, {
+                      style: 'currency',
+                      currency: 'USD',
+                      minimumFractionDigits: 0,
+                      maximumFractionDigits: 2,
+                    })
+                  }
+                  variantId={firstVariant.id}
+                />
                 {isDiscounted(price as MoneyV2, compareAtPrice as MoneyV2) && (
                   <CompareAtPrice
                     className={'opacity-50'}
