@@ -33,6 +33,9 @@ import {seoPayload} from '~/lib/seo.server';
 import styles from '~/styles/app.css?url';
 
 import {DEFAULT_LOCALE, parseMenu} from './lib/utils';
+import {
+  getIntelligemsConfig,
+} from '@intelligems/headless/hydrogen';
 
 export type RootLoader = typeof loader;
 
@@ -96,17 +99,18 @@ export async function loader(args: LoaderFunctionArgs) {
  * needed to render the page. If it's unavailable, the whole page should 400 or 500 error.
  */
 async function loadCriticalData({request, context}: LoaderFunctionArgs) {
-  const [layout] = await Promise.all([
+  const {storefront, env} = context;
+
+  const [layout, intelligems] = await Promise.all([
     getLayoutData(context),
-    // Add other queries here, so that they are loaded in parallel
+    getIntelligemsConfig(env.INTELLIGEMS_ORG_ID, 5),
   ]);
 
   const seo = seoPayload.root({shop: layout.shop, url: request.url});
 
-  const {storefront, env} = context;
-
   return {
     layout,
+    intelligems,
     seo,
     shop: getShopAnalytics({
       storefront,

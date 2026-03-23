@@ -23,7 +23,15 @@ export default defineConfig({
   ],
   ssr: {
     optimizeDeps: {
-      include: ['typographic-base'],
+      include: [
+        'json-stringify-deterministic',
+        'hoist-non-react-statics',
+        'deepmerge',
+        'memory-cache',
+        'lodash.throttle',
+        'lodash.clonedeep',
+        'typographic-base',
+      ],
     },
   },
   optimizeDeps: {
